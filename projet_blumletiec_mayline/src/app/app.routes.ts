@@ -66,6 +66,13 @@ export const routes: Routes = [
       import('./components/pollution-detail/pollution-detail')
         .then(m => m.PollutionDetail)
   },
+  {
+  path: 'favoris',
+  canActivate: [authGuard],
+  loadComponent: () =>
+    import('./components/favorites/favorites')
+      .then(m => m.Favorites)
+},
 
   // ==========================================
   // Page inconnue

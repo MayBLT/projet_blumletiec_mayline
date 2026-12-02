@@ -13,6 +13,7 @@ import { withNgxsStoragePlugin } from '@ngxs/storage-plugin';
 
 import { routes } from './app.routes';
 import { AuthState } from './states/auth/auth.state';
+import { FavoritesState } from './states/favorites/favorites.state';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -21,11 +22,11 @@ export const appConfig: ApplicationConfig = {
     provideClientHydration(),
     provideHttpClient(withFetch()),
 
-    // Enregistre le State d'authentification et active NGXS.
+    // Enregistre les States et active leur persistance.
     provideStore(
-      [AuthState],
+      [AuthState, FavoritesState],
       withNgxsStoragePlugin({
-        keys: ['auth'],
+        keys: ['auth', 'favorites'],
       })
     ),
   ],

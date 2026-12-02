@@ -103,3 +103,18 @@
     padding: 15px;
   }
 }
+
+.badge-favoris {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #c34a91;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 700;
+}

@@ -289,3 +289,32 @@
   align-self: start;
 }
 }
+/* Bouton étoile pour gérer les favoris */
+.btn-favorite {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.1rem 0.35rem;
+  border: none;
+  background: transparent;
+  color: #aaa;
+  font-size: 1.7rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.btn-favorite:hover {
+  color: #c34a91;
+  transform: scale(1.15);
+}
+
+.btn-favorite.active {
+  color: #c34a91;
+}
+
+.btn-favorite:focus-visible {
+  outline: 2px solid #c34a91;
+  outline-offset: 3px;
+  border-radius: 4px;
+}

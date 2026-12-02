@@ -1,0 +1,79 @@
+
+<section class="favorites-page">
+  <header class="page-header">
+    <div>
+      <h1>Mes favoris</h1>
+      <p>Retrouvez ici les déclarations de pollution que vous avez enregistrées.</p>
+    </div>
+
+    @if (favoris().length > 0) {
+      <button
+        type="button"
+        class="btn-clear"
+        (click)="viderFavoris()"
+      >
+        Vider tous mes favoris
+      </button>
+    }
+  </header>
+
+  @if (favoris().length === 0) {
+    <div class="empty-state">
+      <p class="empty-icon">☆</p>
+      <h2>Aucun favori enregistré</h2>
+      <p>Ajoutez des déclarations à vos favoris pour les retrouver ici.</p>
+
+      <a routerLink="/pollutions" class="btn-primary">
+        Voir les déclarations
+      </a>
+    </div>
+  } @else {
+    <div class="favorites-grid">
+      @for (pollution of favoris(); track pollution.id) {
+        <article class="favorite-card">
+          <div class="card-header">
+            <h2>{{ pollution.titre }}</h2>
+
+            <button
+              type="button"
+              class="btn-remove"
+              (click)="retirerFavori(pollution)"
+              aria-label="Retirer des favoris"
+              title="Retirer des favoris"
+            >
+              ★
+            </button>
+          </div>
+
+          <p class="pollution-type">{{ pollution.type }}</p>
+
+          <p class="description">{{ pollution.description }}</p>
+
+          <div class="pollution-info">
+            <p>
+              <strong>Ville :</strong>
+              {{ pollution.ville }}
+            </p>
+            <p>
+              <strong>Date :</strong>
+              {{ pollution.date | date:'dd/MM/yyyy' }}
+            </p>
+            @if (pollution.indiceDangerosite !== undefined) {
+              <p>
+                <strong>Indice de dangerosité :</strong>
+                {{ pollution.indiceDangerosite }}
+              </p>
+            }
+          </div>
+
+          <a
+            class="btn-details"
+            [routerLink]="['/pollutions', pollution.id]"
+          >
+            Voir les détails
+          </a>
+        </article>
+      }
+    </div>
+  }
+</section>
