@@ -114,12 +114,30 @@
     @if (!chargement) {
       @for (pollution of filteredPollutions; track pollution.id) {
         <article class="pollution-card">
-          <div class="card-heading">
-            <span class="pollution-type">{{ pollution.type }}</span>
-            <time [attr.datetime]="pollution.date">
-              {{ pollution.date }}
-            </time>
-          </div>
+          
+<div class="card-heading">
+  <span class="pollution-type">{{ pollution.type }}</span>
+
+  <time [attr.datetime]="pollution.date">
+    {{ pollution.date }}
+  </time>
+
+  <button
+    type="button"
+    class="btn-favorite"
+    [class.active]="estFavorite(pollution)"
+    [attr.aria-label]="estFavorite(pollution)
+      ? 'Retirer des favoris'
+      : 'Ajouter aux favoris'"
+    [attr.title]="estFavorite(pollution)
+      ? 'Retirer des favoris'
+      : 'Ajouter aux favoris'"
+    (click)="basculerFavori(pollution)"
+  >
+    {{ estFavorite(pollution) ? '★' : '☆' }}
+  </button>
+</div>
+
 
           <h3>{{ pollution.titre }}</h3>
 
@@ -165,6 +183,7 @@
 </div>
 
           <div class="card-actions">
+
             <a
               class="btn-secondary"
               [routerLink]="['/pollutions', pollution.id]"

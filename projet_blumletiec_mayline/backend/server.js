@@ -2,6 +2,8 @@
 // Chargement des variables d'environnement.
 require('dotenv').config();
 
+const Pollution = require('./models/Pollution');
+
 const express = require('express');
 const cors = require('cors');
 
@@ -40,7 +42,10 @@ async function startServer() {
 
         // Crée la table users uniquement si elle n'existe pas.
         await User.sync();
-        console.log('Table users vérifiée.');
+	console.log('Table users vérifiée.');
+
+	await Pollution.sync();
+	console.log('Table pollution vérifiée.');
 
         // Démarrage du serveur Express.
         app.listen(port, '0.0.0.0', () => {

@@ -6,45 +6,54 @@
     <p>Bienvenue sur votre espace de gestion.</p>
   </header>
 
-  <nav class="onglets">
+  
+<nav class="onglets">
 
-    @if (estAuthentifie()) {
-  <button
-    routerLink="/pollutions"
-    routerLinkActive="actif"
-    [routerLinkActiveOptions]="{ exact: true }">
-    Pollutions
-  </button>
-}
+  @if (estAuthentifie()) {
+    <button
+      routerLink="/pollutions"
+      routerLinkActive="actif"
+      [routerLinkActiveOptions]="{ exact: true }">
+      Pollutions
+    </button>
 
-    @if (!estAuthentifie()) {
-      <button
-        routerLink="/inscription"
-        routerLinkActive="actif">
-        Inscription
-      </button>
+    <button
+      routerLink="/favoris"
+      routerLinkActive="actif">
+      Favoris
+      <span class="badge-favoris">{{ nombreFavoris() }}</span>
+    </button>
+  }
 
-      <button
-        routerLink="/connexion"
-        routerLinkActive="actif">
-        Connexion
-      </button>
-    }
+  @if (!estAuthentifie()) {
+    <button
+      routerLink="/inscription"
+      routerLinkActive="actif">
+      Inscription
+    </button>
 
-    @if (estAuthentifie() && utilisateur(); as user) {
-      <span class="utilisateur-connecte">
-        Connecté(e) : <strong>{{ user.nom }}</strong>
-      </span>
+    <button
+      routerLink="/connexion"
+      routerLinkActive="actif">
+      Connexion
+    </button>
+  }
 
-      <button
-        type="button"
-        class="bouton-deconnexion"
-        (click)="deconnecter()">
-        Déconnexion
-      </button>
-    }
+  @if (estAuthentifie() && utilisateur(); as user) {
+    <span class="utilisateur-connecte">
+      Connecté(e) : <strong>{{ user.nom }}</strong>
+    </span>
 
-  </nav>
+    <button
+      type="button"
+      class="bouton-deconnexion"
+      (click)="deconnecter()">
+      Déconnexion
+    </button>
+  }
+
+</nav>
+
 
   <main class="contenu">
     <router-outlet></router-outlet>

@@ -1,0 +1,145 @@
+
+.favorites-page {
+  padding: 2rem;
+  color: #252525;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.page-header h1 {
+  margin: 0 0 0.5rem;
+}
+
+.page-header p {
+  margin: 0;
+  color: #666;
+}
+
+.btn-clear,
+.btn-remove {
+  border: none;
+  cursor: pointer;
+  font: inherit;
+}
+
+.btn-clear {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: #f3e5ef;
+  color: #a52c75;
+  font-weight: 600;
+}
+
+.btn-clear:hover {
+  background: #ead1e1;
+}
+
+.empty-state {
+  padding: 4rem 1rem;
+  text-align: center;
+  background: #f7f7f7;
+  border-radius: 12px;
+}
+
+.empty-icon {
+  margin: 0;
+  color: #c34a91;
+  font-size: 3rem;
+}
+
+.empty-state h2 {
+  margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+  color: #666;
+}
+
+.btn-primary,
+.btn-details {
+  display: inline-block;
+  padding: 0.7rem 1rem;
+  border-radius: 8px;
+  background: #c34a91;
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.btn-primary {
+  margin-top: 1rem;
+}
+
+.favorites-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.25rem;
+}
+
+.favorite-card {
+  padding: 1.25rem;
+  background: white;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 5%);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.card-header h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.btn-remove {
+  flex-shrink: 0;
+  padding: 0.2rem 0.4rem;
+  background: transparent;
+  color: #c34a91;
+  font-size: 1.5rem;
+}
+
+.pollution-type {
+  color: #a52c75;
+  font-weight: 600;
+}
+
+.description {
+  color: #555;
+  line-height: 1.5;
+}
+
+.pollution-info {
+  margin: 1rem 0;
+  font-size: 0.9rem;
+}
+
+.pollution-info p {
+  margin: 0.4rem 0;
+}
+
+.btn-details {
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 600px) {
+  .favorites-page {
+    padding: 1rem;
+  }
+
+  .page-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

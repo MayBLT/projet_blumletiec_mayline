@@ -12,7 +12,9 @@ import {
   PLATFORM_ID
 } from '@angular/core';
 import { PollutionGlobe } from '../pollution-globe/pollution-globe';
-
+import { Store } from '@ngxs/store';
+import { ToggleFavorite } from '../../states/favorites/favorites.actions';
+import { FavoritesState } from '../../states/favorites/favorites.state';
 import {
   CommonModule,
   isPlatformBrowser
@@ -53,6 +55,11 @@ export class PollutionList implements OnInit {
   private readonly pollutionService = inject(PollutionService);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly cdr = inject(ChangeDetectorRef);
+
+  private readonly store = inject(Store);
+
+// Liste réactive des favoris enregistrés dans NGXS.
+favoris = this.store.selectSignal(FavoritesState.items);
 
   // Liste complète et liste filtrée des déclarations.
   pollutions: Pollution[] = [];
@@ -149,6 +156,30 @@ getOpenStreetMapUrl(pollution: Pollution): string {
   const longitude = pollution.longitude;
 
   return `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=18/${latitude}/${longitude}`;
+}
+
+/**
+ * Vérifie si une pollution est déjà dans les favoris.
+ */
+estFavorite(pollution: Pollution): boolean {
+  if (pollution.id === undefined) {
+    return false;
+  }
+
+  return this.favoris().some(
+    favori => favori.id === pollution.id
+  );
+}
+
+/**
+ * Ajoute ou retire une pollution des favoris.
+ */
+basculerFavori(pollution: Pollution): void {
+  if (pollution.id === undefined) {
+    return;
+  }
+
+  this.store.dispatch(new ToggleFavorite(pollution));
 }
 
   /**

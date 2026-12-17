@@ -26,12 +26,26 @@
         <p>Consultez les informations de cette pollution.</p>
       </div>
 
-      <a
-        class="btn-primary"
-        [routerLink]="['/pollutions', declaration.id, 'modifier']"
-      >
-        Modifier la déclaration
-      </a>
+            <div class="detail-actions">
+        <button
+          type="button"
+          class="btn-favorite"
+          [class.active]="estFavorite()"
+          [attr.aria-label]="estFavorite()
+            ? 'Retirer des favoris'
+            : 'Ajouter aux favoris'"
+          (click)="basculerFavori()"
+        >
+          {{ estFavorite() ? '★ Favori' : '☆ Ajouter aux favoris' }}
+        </button>
+
+        <a
+          class="btn-primary"
+          [routerLink]="['/pollutions', declaration.id, 'modifier']"
+        >
+          Modifier la déclaration
+        </a>
+      </div>
     </header>
 
     <app-pollution-summary

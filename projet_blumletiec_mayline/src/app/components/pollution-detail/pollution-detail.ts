@@ -7,6 +7,10 @@ import { Pollution } from '../../models/pollution';
 import { PollutionService } from '../../services/pollution.service';
 import { PollutionSummary } from '../pollution-summary/pollution-summary';
 
+import { Store } from '@ngxs/store';
+import { ToggleFavorite } from '../../states/favorites/favorites.actions';
+import { FavoritesState } from '../../states/favorites/favorites.state';
+
 @Component({
   selector: 'app-pollution-detail',
   standalone: true,
@@ -17,6 +21,10 @@ import { PollutionSummary } from '../pollution-summary/pollution-summary';
 export class PollutionDetail implements OnInit {
   private readonly pollutionService = inject(PollutionService);
   private readonly route = inject(ActivatedRoute);
+  private readonly store = inject(Store);
+
+// Liste réactive des favoris enregistrés dans NGXS.
+favoris = this.store.selectSignal(FavoritesState.items);
 
   pollution: Pollution | null = null;
   chargement = true;
@@ -51,4 +59,27 @@ export class PollutionDetail implements OnInit {
       },
     });
   }
+  /**
+ * Vérifie si la pollution affichée figure dans les favoris.
+ */
+estFavorite(): boolean {
+  if (this.pollution?.id === undefined) {
+    return false;
+  }
+
+  return this.favoris().some(
+    favori => favori.id === this.pollution?.id
+  );
+}
+
+/**
+ * Ajoute ou retire la pollution affichée des favoris.
+ */
+basculerFavori(): void {
+  if (this.pollution?.id === undefined) {
+    return;
+  }
+
+  this.store.dispatch(new ToggleFavorite(this.pollution));
+}
 }

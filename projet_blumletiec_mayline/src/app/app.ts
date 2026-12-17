@@ -5,6 +5,7 @@ import { Store } from '@ngxs/store';
 
 import { AuthState } from './states/auth/auth.state';
 import { Logout } from './states/auth/auth.actions';
+import { FavoritesState } from './states/favorites/favorites.state';
 
 @Component({
   selector: 'app-root',
@@ -24,6 +25,9 @@ export class App {
   // Sélecteurs réactifs de l'utilisateur et de son état de connexion.
   utilisateur = this.store.selectSignal(AuthState.user);
   estAuthentifie = this.store.selectSignal(AuthState.isAuthenticated);
+
+  // Nombre de favoris, actualisé automatiquement par NGXS.
+  nombreFavoris = this.store.selectSignal(FavoritesState.countFavorites);
 
   // Déconnecte l'utilisateur et revient à la page de connexion.
   deconnecter(): void {
