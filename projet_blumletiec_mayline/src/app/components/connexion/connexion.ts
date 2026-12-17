@@ -41,67 +41,70 @@ export class Connexion {
   }
 
   connecter(): void {
-    this.messageErreur = '';
+  this.messageErreur = '';
 
-    if (this.formulaire.invalid) {
-      this.formulaire.markAllAsTouched();
-      return;
-    }
-
-    this.chargement = true;
-    const donnees = this.formulaire.getRawValue();
-
-    // Vérifie les identifiants auprès de l'API.
-    this.service.connecter(donnees.email, donnees.motDePasse).subscribe({
-      next: (reponse) => {
-        const utilisateur = reponse.utilisateur;
-
-        // Enregistre l'utilisateur dans le Store NGXS.
-        this.store.dispatch(
-          new Login({
-            id: utilisateur.id,
-            email: utilisateur.email,
-            nom: utilisateur.nom,
-          })
-        ).subscribe({
-          next: () => {
-            this.chargement = false;
-            this.router.navigate(['/pollutions']);
-          },
-          error: () => {
-            this.chargement = false;
-            this.messageErreur =
-              'Impossible d’enregistrer la session utilisateur.';
-          },
-        });
-      },
-      error: (erreur: unknown) => {
-        this.chargement = false;
-
-        // Cas où le serveur met trop de temps à répondre.
-        if (erreur instanceof TimeoutError) {
-          this.messageErreur =
-            'Le serveur met trop de temps à répondre. Veuillez réessayer.';
-          return;
-        }
-
-        // Cas où les identifiants sont incorrects.
-        if (erreur instanceof HttpErrorResponse && erreur.status === 401) {
-          this.messageErreur = 'Adresse e-mail ou mot de passe incorrect.';
-          return;
-        }
-
-        // Erreur de validation renvoyée par le backend.
-        if (erreur instanceof HttpErrorResponse && erreur.status === 400) {
-          this.messageErreur =
-            erreur.error?.erreur ||
-            'Veuillez vérifier les informations saisies.';
-          return;
-        }
-
-        this.messageErreur =
-          'Une erreur est survenue lors de la connexion. Veuillez réessayer.';
-      },
-    });
+  if (this.formulaire.invalid) {
+    this.formulaire.markAllAsTouched();
+    return;
   }
+
+  this.chargement = true;
+  const donnees = this.formulaire.getRawValue();
+
+  // Vérifie les identifiants auprès de l'API.
+  this.service.connecter(donnees.email, donnees.motDePasse).subscribe({
+    next: (reponse) => {
+      const utilisateur = reponse.utilisateur;
+
+      // Enregistre l'utilisateur et les tokens JWT dans le Store NGXS.
+      this.store.dispatch(
+        new Login({
+          id: utilisateur.id,
+          email: utilisateur.email,
+          nom: utilisateur.nom,
+          role: utilisateur.role,
+          accessToken: reponse.accessToken,
+          refreshToken: reponse.refreshToken,
+        })
+      ).subscribe({
+        next: () => {
+          this.chargement = false;
+          this.router.navigate(['/pollutions']);
+        },
+        error: () => {
+          this.chargement = false;
+          this.messageErreur =
+            'Impossible d’enregistrer la session utilisateur.';
+        },
+      });
+    },
+    error: (erreur: unknown) => {
+      this.chargement = false;
+
+      // Cas où le serveur met trop de temps à répondre.
+      if (erreur instanceof TimeoutError) {
+        this.messageErreur =
+          'Le serveur met trop de temps à répondre. Veuillez réessayer.';
+        return;
+      }
+
+      // Cas où les identifiants sont incorrects.
+      if (erreur instanceof HttpErrorResponse && erreur.status === 401) {
+        this.messageErreur = 'Adresse e-mail ou mot de passe incorrect.';
+        return;
+      }
+
+      // Erreur de validation renvoyée par le backend.
+      if (erreur instanceof HttpErrorResponse && erreur.status === 400) {
+        this.messageErreur =
+          erreur.error?.erreur ||
+          'Veuillez vérifier les informations saisies.';
+        return;
+      }
+
+      this.messageErreur =
+        'Une erreur est survenue lors de la connexion. Veuillez réessayer.';
+    },
+  });
+}
 }

@@ -3,3 +3,14 @@ node_modules/
 dist/
 coverage/
 .env
+# Variables d'environnement
+.env
+.env.*
+!.env.example
+
+# Dépendances Node.js
+node_modules/
+
+# Fichiers locaux et secrets
+*.pem
+*.key

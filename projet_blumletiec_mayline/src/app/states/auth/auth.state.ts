@@ -1,43 +1,50 @@
 
 import { State, Action, StateContext, Selector } from '@ngxs/store';
 import { Injectable } from '@angular/core';
-import { Login, Logout } from './auth.actions';
+
+import { Login, Logout, RefreshTokens } from './auth.actions';
 import { AuthStateModel, UserProfile } from './auth.models';
 
-// État initial de l'authentification.
 @State<AuthStateModel>({
   name: 'auth',
   defaults: {
     user: null,
     isAuthenticated: false,
+    accessToken: null,
+    refreshToken: null,
   },
 })
-@Injectable()export class AuthState {
+@Injectable()
+export class AuthState {
 
-  // Retourne les informations de l'utilisateur connecté.
   @Selector()
   static user(state: AuthStateModel): UserProfile | null {
     return state.user;
   }
 
-  // Indique si un utilisateur est authentifié.
   @Selector()
   static isAuthenticated(state: AuthStateModel): boolean {
     return state.isAuthenticated;
   }
 
-  // Retourne le nom de l'utilisateur connecté.
   @Selector([AuthState.user])
   static username(user: UserProfile | null): string | null {
     return user ? user.nom : null;
   }
 
-  // Met à jour le Store après une connexion.
+  @Selector()
+  static accessToken(state: AuthStateModel): string | null {
+    return state.accessToken;
+  }
+
+  @Selector()
+  static refreshToken(state: AuthStateModel): string | null {
+    return state.refreshToken;
+  }
+
+  // Enregistre les informations et les tokens après connexion.
   @Action(Login)
-  login(
-    ctx: StateContext<AuthStateModel>,
-    action: Login
-  ): void {
+  login(ctx: StateContext<AuthStateModel>, action: Login): void {
     const user: UserProfile = {
       id: action.payload.id ?? 0,
       email: action.payload.email,
@@ -48,15 +55,31 @@ import { AuthStateModel, UserProfile } from './auth.models';
     ctx.patchState({
       user,
       isAuthenticated: true,
+      accessToken: action.payload.accessToken,
+      refreshToken: action.payload.refreshToken,
     });
   }
 
-  // Réinitialise le Store après une déconnexion.
+  // Met à jour les tokens après leur renouvellement.
+  @Action(RefreshTokens)
+  refreshTokens(
+    ctx: StateContext<AuthStateModel>,
+    action: RefreshTokens
+  ): void {
+    ctx.patchState({
+      accessToken: action.payload.accessToken,
+      refreshToken: action.payload.refreshToken,
+    });
+  }
+
+  // Déconnecte l'utilisateur et efface ses tokens.
   @Action(Logout)
   logout(ctx: StateContext<AuthStateModel>): void {
-    ctx.setState({
+    ctx.patchState({
       user: null,
       isAuthenticated: false,
+      accessToken: null,
+      refreshToken: null,
     });
   }
 }
