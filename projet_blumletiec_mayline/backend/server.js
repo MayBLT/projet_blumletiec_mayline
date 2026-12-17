@@ -16,6 +16,8 @@ const usersRoutes = require('./routes/users');
 const app = express();
 const port = process.env.PORT || 3001;
 
+const authenticateJWT = require('./middleware/authenticateJWT');
+
 // Autorise les requêtes provenant du frontend Angular.
 app.use(cors());
 
@@ -30,8 +32,15 @@ app.get('/', (req, res) => {
 });
 
 // Branchement des routes REST.
-app.use('/api/pollutions', pollutionsRoutes);
+app.use('/api/pollutions', authenticateJWT, pollutionsRoutes);
 app.use('/api/users', usersRoutes);
+
+// Routes de connexion demandées dans les sujets Ex06 et TP07.
+app.post('/api/utilisateur/login', usersRoutes.login);
+app.post('/api/auth/login', usersRoutes.login);
+
+// Renouvellement des tokens JWT.
+app.post('/api/auth/refresh', usersRoutes.refresh);
 
 // Démarrage du serveur après vérification de la base.
 async function startServer() {

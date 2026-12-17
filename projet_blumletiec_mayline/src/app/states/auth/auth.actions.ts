@@ -1,7 +1,3 @@
-
-import { UserProfile } from './auth.models';
-
-// Action déclenchée lorsqu'un utilisateur se connecte.
 export class Login {
   static readonly type = '[Auth] Login';
 
@@ -11,11 +7,23 @@ export class Login {
       nom: string;
       id?: number;
       role?: string;
+      accessToken: string;
+      refreshToken: string;
     }
   ) {}
 }
 
-// Action déclenchée lorsqu'un utilisateur se déconnecte.
+export class RefreshTokens {
+  static readonly type = '[Auth] Refresh Tokens';
+
+  constructor(
+    public payload: {
+      accessToken: string;
+      refreshToken: string;
+    }
+  ) {}
+}
+
 export class Logout {
   static readonly type = '[Auth] Logout';
 }

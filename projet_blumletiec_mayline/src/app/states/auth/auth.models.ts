@@ -1,4 +1,3 @@
-
 export interface UserProfile {
   id: number;
   email: string;
@@ -9,4 +8,6 @@ export interface UserProfile {
 export interface AuthStateModel {
   user: UserProfile | null;
   isAuthenticated: boolean;
+  accessToken: string | null;
+  refreshToken: string | null;
 }

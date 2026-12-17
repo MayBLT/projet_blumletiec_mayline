@@ -2,22 +2,23 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
-
+const { generateTokens } = require('../services/jwtService');
+const jwt = require('jsonwebtoken');
 const router = express.Router();
 
-// POST : créer un utilisateur.
+/**
+ * POST : créer un utilisateur.
+ */
 router.post('/', async (req, res) => {
     try {
         const { nom, email, motDePasse } = req.body;
 
-        // Vérification des champs obligatoires.
         if (!nom || !email || !motDePasse) {
             return res.status(400).json({
                 erreur: 'Tous les champs sont obligatoires.'
             });
         }
 
-        // Vérification du format de l'adresse e-mail.
         const emailValide = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         if (!emailValide.test(email)) {
@@ -32,7 +33,6 @@ router.post('/', async (req, res) => {
             });
         }
 
-        // Vérification de l'existence de l'utilisateur.
         const utilisateurExistant = await User.findOne({
             where: { email }
         });
@@ -43,7 +43,6 @@ router.post('/', async (req, res) => {
             });
         }
 
-        // Hachage du mot de passe avant son enregistrement.
         const motDePasseHash = await bcrypt.hash(motDePasse, 10);
 
         const utilisateur = await User.create({
@@ -52,7 +51,6 @@ router.post('/', async (req, res) => {
             motDePasse: motDePasseHash
         });
 
-        // Ne jamais retourner le mot de passe dans la réponse.
         res.status(201).json({
             id: utilisateur.id,
             nom: utilisateur.nom,
@@ -67,7 +65,9 @@ router.post('/', async (req, res) => {
     }
 });
 
-// GET : récupérer tous les utilisateurs.
+/**
+ * GET : récupérer tous les utilisateurs.
+ */
 router.get('/', async (req, res) => {
     try {
         const utilisateurs = await User.findAll({
@@ -85,10 +85,13 @@ router.get('/', async (req, res) => {
     }
 });
 
-// POST : authentification fictive.
-router.post('/login', async (req, res) => {
+/**
+ * POST : authentifier un utilisateur et générer ses JWT.
+ */
+async function login(req, res) {
     try {
-        const { email, motDePasse } = req.body;
+        const { email } = req.body;
+const motDePasse = req.body.motDePasse ?? req.body.password;
 
         if (!email || !motDePasse) {
             return res.status(400).json({
@@ -117,12 +120,17 @@ router.post('/login', async (req, res) => {
             });
         }
 
+        const tokens = generateTokens(utilisateur);
+
         res.json({
             message: 'Authentification réussie.',
+            accessToken: tokens.accessToken,
+            refreshToken: tokens.refreshToken,
             utilisateur: {
                 id: utilisateur.id,
                 nom: utilisateur.nom,
-                email: utilisateur.email
+                email: utilisateur.email,
+                role: utilisateur.role || 'user'
             }
         });
 
@@ -132,9 +140,62 @@ router.post('/login', async (req, res) => {
             erreur: 'Impossible de procéder à l’authentification.'
         });
     }
-});
+}
+/**
+ * POST : renouveler les tokens à partir d'un refresh token.
+ */
+async function refresh(req, res) {
+    try {
+        const { refreshToken } = req.body;
 
-// DELETE : supprimer un utilisateur.
+        if (!refreshToken) {
+            return res.status(401).json({
+                erreur: 'Refresh token manquant.'
+            });
+        }
+
+        // Vérifie la signature et l'expiration du refresh token.
+        const decoded = jwt.verify(
+            refreshToken,
+            process.env.JWT_REFRESH_SECRET
+        );
+
+        // Vérifie que l'utilisateur existe toujours.
+        const utilisateur = await User.findByPk(decoded.id);
+
+        if (!utilisateur) {
+            return res.status(401).json({
+                erreur: 'Utilisateur introuvable.'
+            });
+        }
+
+        // Génère une nouvelle paire de tokens.
+        const tokens = generateTokens(utilisateur);
+
+        return res.json({
+            accessToken: tokens.accessToken,
+            refreshToken: tokens.refreshToken,
+            utilisateur: {
+                id: utilisateur.id,
+                nom: utilisateur.nom,
+                email: utilisateur.email,
+                role: utilisateur.role || 'user'
+            }
+        });
+
+    } catch (error) {
+        return res.status(401).json({
+            erreur: 'Refresh token invalide ou expiré.'
+        });
+    }
+}
+
+// Conserve l'ancienne URL utilisée par le frontend.
+router.post('/login', login);
+
+/**
+ * DELETE : supprimer un utilisateur.
+ */
 router.delete('/:id', async (req, res) => {
     try {
         const utilisateur = await User.findByPk(req.params.id);
@@ -156,5 +217,8 @@ router.delete('/:id', async (req, res) => {
         });
     }
 });
+// Conserve l'ancienne URL utilisée par le frontend.
 
 module.exports = router;
+module.exports.login = login;
+module.exports.refresh = refresh;

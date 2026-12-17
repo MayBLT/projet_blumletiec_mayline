@@ -1,4 +1,3 @@
-
 import {
   ApplicationConfig,
   provideBrowserGlobalErrorListeners,
@@ -6,7 +5,12 @@ import {
 
 import { provideRouter } from '@angular/router';
 import { provideClientHydration } from '@angular/platform-browser';
-import { provideHttpClient, withFetch } from '@angular/common/http';
+
+import {
+  provideHttpClient,
+  withFetch,
+  withInterceptors,
+} from '@angular/common/http';
 
 import { provideStore } from '@ngxs/store';
 import { withNgxsStoragePlugin } from '@ngxs/storage-plugin';
@@ -14,13 +18,19 @@ import { withNgxsStoragePlugin } from '@ngxs/storage-plugin';
 import { routes } from './app.routes';
 import { AuthState } from './states/auth/auth.state';
 import { FavoritesState } from './states/favorites/favorites.state';
+import { authInterceptor } from './interceptors/auth.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideClientHydration(),
-    provideHttpClient(withFetch()),
+
+    // Configure les requêtes HTTP et l'intercepteur JWT.
+    provideHttpClient(
+      withFetch(),
+      withInterceptors([authInterceptor])
+    ),
 
     // Enregistre les States et active leur persistance.
     provideStore(
